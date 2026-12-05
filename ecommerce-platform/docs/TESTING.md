@@ -1,0 +1,5 @@
+# Testing
+`./scripts/check-all.sh` or individually: `cd backend && npm test`, `cd frontend && npm test`.
+Backend tests run against a **real MongoDB** (default `mongodb://127.0.0.1:27017/ecommerce_test`, override with `TEST_MONGODB_URI`; the DB is dropped between runs). 78 tests cover: auth (register/login/lockout/refresh rotation + reuse revocation), RBAC and seller data isolation, cart pricing, checkout incl. price-tampering rejection and concurrent-checkout no-oversell, orders and state machine, payments (COD, bank, gateway, webhook signature/duplicates/amount mismatch), inventory, coupons, sellers, commissions/payouts, full lifecycle (ship → deliver → COD paid → return → refund → restock → commission reversed), uploads and sanitisation.
+Frontend (vitest + Testing Library): format utils, StatusBadge, Pagination, ProductCard, route guards (anonymous / wrong role / right role), Login validation and submit.
+Not covered by automated tests: browser end-to-end flows (no Playwright suite is included) and the admin/seller/delivery page components beyond type-checking and the API smoke run.

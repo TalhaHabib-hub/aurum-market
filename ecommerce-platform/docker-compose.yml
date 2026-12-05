@@ -1,0 +1,25 @@
+# Local / demo stack:  cp .env.example .env  (set the two JWT secrets), then  docker compose up --build
+# Seed demo data once:  docker compose exec backend npx tsx src/scripts/seed.ts --reset
+services:
+  mongo:
+    image: mongo:7
+    restart: unless-stopped
+    volumes: [mongo-data:/data/db]
+    healthcheck: { test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping')"], interval: 10s, timeout: 5s, retries: 5 }
+  backend:
+    build: { context: ., dockerfile: docker/backend.Dockerfile }
+    restart: unless-stopped
+    depends_on: { mongo: { condition: service_healthy } }
+    env_file: [.env]
+    environment:
+      MONGODB_URI: mongodb://mongo:27017/ecommerce
+      NODE_ENV: ${NODE_ENV:-development}
+      CLIENT_URL: ${CLIENT_URL:-http://localhost:8080}
+      PORT: "4000"
+    volumes: [uploads:/app/uploads]
+  frontend:
+    build: { context: ., dockerfile: docker/frontend.Dockerfile }
+    restart: unless-stopped
+    depends_on: [backend]
+    ports: ["8080:80"]
+volumes: { mongo-data: {}, uploads: {} }
